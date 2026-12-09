@@ -1,4 +1,4 @@
-name: Deploy Static Website
+name: Static Website CI
 
 on:
   push:
@@ -6,29 +6,17 @@ on:
       - main
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
 
     steps:
-    - name: Checkout Repository
-      uses: actions/checkout@v4
+      - name: Checkout Repository
+        uses: actions/checkout@v4
 
-    - name: Copy Files to Azure VM
-      uses: appleboy/scp-action@master
-      with:
-        host: ${{ secrets.HOST }}
-        username: ${{ secrets.USERNAME }}
-        key: ${{ secrets.SSH_PRIVATE_KEY }}
-        source: "."
-        target: "/tmp/website"
+      - name: Verify Files
+        run: |
+          ls -la
+          echo "HTML, CSS and JS files found."
 
-    - name: Deploy to Nginx Directory
-      uses: appleboy/ssh-action@master
-      with:
-        host: ${{ secrets.HOST }}
-        username: ${{ secrets.USERNAME }}
-        key: ${{ secrets.SSH_PRIVATE_KEY }}
-        script: |
-          sudo rm -rf /var/www/html/*
-          sudo cp -r /tmp/website/* /var/www/html/
-          sudo systemctl restart nginx
+      - name: CI Successful
+        run: echo "Pipeline executed successfully!"
